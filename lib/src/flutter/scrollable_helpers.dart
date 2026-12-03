@@ -189,6 +189,10 @@ class EdgeDraggingAutoScroller {
   Duration? _currentDuration;
   double? _previousScrollDelta;
 
+  /// The sign of the first step of the current scroll run. A run that turns
+  /// back has overshot its target and would bounce between both edges.
+  double? _runDirection;
+
   late Rect _dragTargetRelatedToScrollOrigin;
 
   /// Whether the auto scroll is in progress.
@@ -230,6 +234,7 @@ class EdgeDraggingAutoScroller {
       return;
     }
     assert(!_scrolling);
+    _runDirection = null;
     _scroll();
   }
 
@@ -238,6 +243,7 @@ class EdgeDraggingAutoScroller {
     _scrolling = false;
     _previousScrollDelta = null;
     _currentDuration = null;
+    _runDirection = null;
   }
 
   Future<void> _scroll() async {
@@ -259,11 +265,15 @@ class EdgeDraggingAutoScroller {
         _dragTargetRelatedToScrollOrigin,
       );
 
-      if ((globalRect.size.width + precisionErrorTolerance) >=
-              transformedDragTarget.size.width &&
-          (globalRect.size.height + precisionErrorTolerance) >=
-              transformedDragTarget.size.height) {
-        // do nothing.
+      // Flutter asserts that the target fits the viewport. One that does not
+      // can never be revealed: the scroll bounced between both edges for good,
+      // and with a zero duration it never yielded a frame, so the app froze.
+      // Only the scroll axis counts; a target wider than the viewport still
+      // scrolls vertically.
+      if (_sizeExtent(transformedDragTarget.size, _scrollDirection) >
+          _sizeExtent(globalRect.size, _scrollDirection) +
+              precisionErrorTolerance) {
+        return;
       }
 
       _scrolling = true;
@@ -365,6 +375,12 @@ class EdgeDraggingAutoScroller {
           return;
         }
       }
+      // A step can overshoot a target that barely fits, and the next one
+      // would scroll back. Stop there instead of bouncing.
+      if (_runDirection != null && delta.sign != _runDirection) {
+        return;
+      }
+      _runDirection = delta.sign;
       await scrollable.position.moveTo(
         newOffset,
         duration: _currentDuration ?? _animationDuration,
