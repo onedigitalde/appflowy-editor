@@ -313,19 +313,6 @@ final List<SelectionMenuItem> standardSelectionMenuItems = [
     },
   ),
   SelectionMenuItem(
-    getName: () => AppFlowyEditorL10n.current.image,
-    icon: (editorState, isSelected, style) => SelectionMenuIconWidget(
-      name: 'image',
-      isSelected: isSelected,
-      style: style,
-    ),
-    keywords: ['image'],
-    handler: (editorState, menuService, context) {
-      final container = Overlay.of(context, rootOverlay: true);
-      showImageMenu(container, editorState, menuService);
-    },
-  ),
-  SelectionMenuItem(
     getName: () => AppFlowyEditorL10n.current.bulletedList,
     icon: (editorState, isSelected, style) => SelectionMenuIconWidget(
       name: 'bulleted_list',

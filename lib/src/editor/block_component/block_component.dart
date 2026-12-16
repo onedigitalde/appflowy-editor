@@ -32,7 +32,7 @@ export 'heading_block_component/heading_block_component.dart';
 export 'heading_block_component/heading_character_shortcut.dart';
 // image
 export 'image_block_component/image_block_component.dart';
-export 'image_block_component/image_upload_widget.dart';
+export 'image_block_component/insert_image.dart';
 export 'image_block_component/resizable_image.dart';
 // numbered list
 export 'numbered_list_block_component/numbered_list_block_component.dart';

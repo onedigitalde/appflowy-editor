@@ -25,29 +25,6 @@ void main() {
   });
 
   group('ImageWidget', () {
-    testWidgets('invalidURL', (tester) async {
-      await tester.buildAndPump(
-        UploadImageMenu(
-          onSubmitted: (String text) {},
-          onUpload: (String text) {},
-        ),
-      );
-
-      final urlButtonFinder = find.widgetWithText(Tab, 'URL');
-      expect(urlButtonFinder, findsOneWidget);
-      await tester.tap(urlButtonFinder);
-      await tester.pumpAndSettle();
-      final urlFieldFinder = find.widgetWithText(TextField, 'URL');
-      expect(urlFieldFinder, findsOneWidget);
-      await tester.enterText(urlFieldFinder, 'Hello World!');
-      final uploadButtonFinder = find.widgetWithText(TextButton, 'Upload');
-      expect(uploadButtonFinder, findsOneWidget);
-      await tester.tap(uploadButtonFinder);
-      await tester.pumpAndSettle();
-      final incorrectLinkFinder = find.text('Incorrect Link');
-      expect(incorrectLinkFinder, findsOneWidget);
-    });
-
     testWidgets('imageLoadError', (tester) async {
       await AppFlowyEditorLocalizations.load(
         const Locale.fromSubtags(languageCode: 'en'),
